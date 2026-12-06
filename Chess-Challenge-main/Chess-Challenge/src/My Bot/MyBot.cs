@@ -23,7 +23,7 @@ public class MyBot : IChessBot {
 
     private Move MinimaxMove(Board board) {
         Move bestMove = Move.NullMove;
-        int depth = 4;
+        int depth = 5;
 
         Move[] moves = board.GetLegalMoves();
 
@@ -32,7 +32,10 @@ public class MyBot : IChessBot {
 
         foreach (Move move in moves) {
             board.MakeMove(move);
-            int eval = Minimax(board, depth - 1, int.MinValue, int.MaxValue, !maximizingPlayer);
+            // bound each root move by the best score so far
+            int alpha = maximizingPlayer ? bestEval : int.MinValue;
+            int beta = maximizingPlayer ? int.MaxValue : bestEval;
+            int eval = Minimax(board, depth - 1, alpha, beta, !maximizingPlayer);
             board.UndoMove(move);
 
             if (maximizingPlayer) {
@@ -126,7 +129,7 @@ public class MyBot : IChessBot {
                 if (pieceType == PieceType.Queen) {
                     queenCount++;
                 }
-                else {
+                else if (pieceType != PieceType.Pawn) {
                     nonQueenPieceCount++;
                 }
             }
